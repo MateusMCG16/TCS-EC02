@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gestão de Funcionários</title>
+    <script src="cadastro.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <h1>Gestão de Funcionários</h1>
+
+      <form id="form-funcionario" aria-labelledby="titulo-cadastro">
+        <h2 id="titulo-cadastro">Cadastrar funcionário</h2>
+        <p>
+          <label for="nome">Nome</label>
+          <input id="nome" name="nome" type="text" required>
+        </p>
+        <p>
+          <label for="idade">Idade</label>
+          <input id="idade" name="idade" type="number" min="1" step="1" required>
+        </p>
+        <p>
+          <label for="cargo">Cargo</label>
+          <input id="cargo" name="cargo" type="text" required>
+        </p>
+        <p>
+          <label for="salario">Salário (R$)</label>
+          <input id="salario" name="salario" type="number" min="0" step="0.01" required>
+        </p>
+        <button id="salvar" type="submit">Cadastrar</button>
+        <button id="cancelar-edicao" type="button" hidden>Cancelar edição</button>
+      </form>
+
+      <table>
+        <caption>Funcionários cadastrados</caption>
+        <thead>
+          <tr>
+            <th scope="col">Nome</th>
+            <th scope="col">Idade</th>
+            <th scope="col">Cargo</th>
+            <th scope="col">Salário</th>
+            <th scope="col">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="lista-funcionarios"></tbody>
+      </table>
+
+      <section aria-labelledby="titulo-relatorios">
+        <h2 id="titulo-relatorios">Relatórios</h2>
+
+        <h3 id="titulo-salarios-acima">Funcionários com salário acima de R$ 5.000</h3>
+        <ul id="salarios-acima" aria-labelledby="titulo-salarios-acima"></ul>
+
+        <h3>Média salarial</h3>
+        <p id="media-salarial"></p>
+
+        <h3 id="titulo-cargos-unicos">Cargos únicos</h3>
+        <ul id="cargos-unicos" aria-labelledby="titulo-cargos-unicos"></ul>
+
+        <h3 id="titulo-nomes-maiusculos">Nomes em maiúsculas</h3>
+        <ul id="nomes-maiusculos" aria-labelledby="titulo-nomes-maiusculos"></ul>
+      </section>
+    </main>
+  </body>
+</html>
