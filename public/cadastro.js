@@ -50,9 +50,44 @@ class Funcionario {
   toString() {
     return `${this.nome}, ${this.idade} anos, ${this.cargo}, salário de ${formatoSalario.format(this.salario)}`;
   }
+
+  toJSON() {
+    return { nome: this.nome, idade: this.idade, cargo: this.cargo, salario: this.salario };
+  }
 }
 
-const funcionarios = [];
+const chaveArmazenamento = "ec02.funcionarios";
+
+const carregarFuncionarios = () => {
+  try {
+    const dados = JSON.parse(localStorage.getItem(chaveArmazenamento) ?? "[]");
+    if (!Array.isArray(dados) || !dados.every((item) =>
+      item !== null && typeof item === "object"
+      && typeof item.nome === "string" && item.nome.trim().length > 0
+      && Number.isInteger(item.idade) && item.idade > 0
+      && typeof item.cargo === "string" && item.cargo.trim().length > 0
+      && Number.isFinite(item.salario) && item.salario >= 0
+    )) {
+      throw new Error("Dados de funcionários inválidos.");
+    }
+    return dados.map((dadosFuncionario) => new Funcionario(dadosFuncionario));
+  } catch (erro) {
+    alert("Não foi possível carregar os funcionários salvos neste navegador.");
+    return [];
+  }
+};
+
+const salvarFuncionarios = (dados) => {
+  try {
+    localStorage.setItem(chaveArmazenamento, JSON.stringify(dados));
+    return true;
+  } catch (erro) {
+    alert("Não foi possível salvar os funcionários. Verifique o armazenamento do navegador e tente novamente.");
+    return false;
+  }
+};
+
+const funcionarios = carregarFuncionarios();
 let funcionarioEmEdicao = null;
 const formulario = document.querySelector("#form-funcionario");
 const { nome, idade, cargo, salario } = formulario.elements;
@@ -96,6 +131,10 @@ const excluirFuncionario = (funcionario) => {
     return;
   }
 
+  const restantes = funcionarios.filter((item) => item !== funcionario);
+  if (!salvarFuncionarios(restantes)) {
+    return;
+  }
   funcionarios.splice(indice, 1);
 
   if (funcionarioEmEdicao === funcionario) {
@@ -178,10 +217,18 @@ formulario.addEventListener("submit", (evento) => {
     salario: salario.valueAsNumber,
   };
 
+  const novoFuncionario = new Funcionario(dados);
+  const atualizados = funcionarioEmEdicao
+    ? funcionarios.map((item) => item === funcionarioEmEdicao ? novoFuncionario : item)
+    : [...funcionarios, novoFuncionario];
+  if (!salvarFuncionarios(atualizados)) {
+    return;
+  }
+
   if (funcionarioEmEdicao) {
     funcionarioEmEdicao.atualizar(dados);
   } else {
-    funcionarios.push(new Funcionario(dados));
+    funcionarios.push(novoFuncionario);
   }
 
   renderizarFuncionarios();
@@ -192,4 +239,5 @@ formulario.addEventListener("submit", (evento) => {
 // A função anônima function () { limparFormulario(); } equivale a esta arrow function.
 botaoCancelar.onclick = () => limparFormulario();
 
+renderizarFuncionarios();
 renderizarRelatorios();
